@@ -1,0 +1,99 @@
+:root{color-scheme:light;--ink:#171613;--soft:#5f5c55;--line:#dcd9d1;--yellow:#ffd43b;--pale:#fff3bf;--red:#c4201d;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--white);color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+h1,h2{font-stretch:88%;font-weight:750;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,84px);line-height:1;max-width:13em}
+h2{font-size:clamp(28px,3.8vw,44px);line-height:1.08}
+h3{font-size:19px;line-height:1.3;font-weight:700}
+h4{font-size:15px;font-weight:650;margin-bottom:6px}
+p{max-width:38em;text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+a:hover{text-decoration-thickness:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+time{font-variant-numeric:tabular-nums;color:var(--soft)}
+.in{max-width:1200px;margin:auto}
+section,footer{padding:clamp(48px,5vw,68px) max(5vw,20px)}
+footer{background:var(--yellow);border-top:1.5px solid var(--ink)}
+footer .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:20px 48px;align-items:center}
+#yours{width:100%;height:auto;overflow:visible}
+#yours path{fill:none;stroke:var(--ink);stroke-width:1.4;opacity:.7;stroke-dasharray:1 1;stroke-dashoffset:0;transition:stroke-dashoffset .9s calc(var(--i)*55ms)}
+#yours.wait path{stroke-dashoffset:1}
+#yours circle{fill:var(--white);stroke:var(--ink);stroke-width:1.4}
+#yours text{font-size:20px;font-weight:750}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1.5px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--white);font-weight:650;text-decoration:none}
+.btn:hover{background:#3a372f}
+.btn.alt{background:none;color:var(--ink)}
+.btn.alt:hover{background:var(--white)}
+#old[hidden]{display:block;visibility:hidden}
+
+/* the first screen: what I did, next to the picture of it */
+header{display:grid;border-bottom:1.5px solid var(--ink)}
+.say{background:var(--yellow);padding:clamp(24px,3vw,36px) max(5vw,20px) clamp(40px,6vw,64px)}
+.name{display:flex;flex-wrap:wrap;gap:0 14px;margin-bottom:clamp(44px,8vw,80px);max-width:none}
+.lead{font-size:clamp(19px,1.6vw,23px);line-height:1.42;margin:24px 0 32px;max-width:27em}
+.pic{padding:28px max(5vw,20px) 32px;scroll-margin-top:0}
+.state{display:grid;grid-template-columns:1fr auto;gap:0 20px;align-items:baseline;margin-bottom:18px}
+.state h2{font-size:26px}
+.state p{grid-row:2;grid-column:1/-1;font-size:18px}
+.link{background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:.2em}
+@media(min-width:1080px){
+  header{grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:min(100vh,860px)}
+  .say{display:flex;flex-direction:column;align-items:flex-start;padding:32px 40px 40px max(5vw,calc((100vw - 1200px)/2))}
+  .say h1{font-size:clamp(60px,5vw,76px);max-width:6.3em;margin-top:auto}
+  .say .btn{margin-bottom:auto}
+  .name{margin-bottom:24px}
+  .pic{padding:18px max(4vw,calc((100vw - 1200px)/2)) 18px 48px;align-self:center;width:100%;max-width:860px}
+}
+
+/* the tangle */
+#knot{--g:0%;display:block;width:100%;height:594px;overflow:visible}
+#knot path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#knot [pathLength]{stroke-dasharray:1 1}
+/* --g goes from 0% to 100% as Claude's circle grows to hold all the work: what's inside turns from ink to white */
+#room{fill:var(--ink)}
+#knot #work path,#knot .bead{stroke:color-mix(in srgb,#fff8dc var(--g),var(--ink))}
+#knot .bead{fill:color-mix(in srgb,var(--ink) var(--g),var(--white));stroke-width:1.4}
+#knot .bead.on{fill:var(--yellow)}
+#knot text{fill:var(--ink);paint-order:stroke;stroke:var(--white);stroke-width:6px;stroke-linejoin:round}
+#knot .lab{font-weight:650}
+#knot .job text{fill:color-mix(in srgb,var(--white) var(--g),var(--ink));stroke:color-mix(in srgb,var(--ink) var(--g),var(--white))}
+#knot .hub{font-weight:750;text-anchor:middle;stroke:none}
+#knot #cl .hub{fill:var(--white)}
+#knot #cl .n{fill:var(--yellow);font-weight:600;font-variant-numeric:tabular-nums}
+#knot .cap{fill:var(--soft)}
+
+
+.yellow{background:var(--yellow)}
+.matters{display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;margin-top:26px}
+.matters li{border-top:1.5px solid var(--ink);padding:14px 0;font-size:clamp(20px,1.6vw,23px);font-stretch:90%;font-weight:700;line-height:1.25;text-wrap:balance}
+.yellow{padding-block:clamp(40px,5vw,64px)}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:26px}
+.jobs li{border-top:1.5px solid var(--ink);padding:15px 0 10px}
+.jobs p{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 18px;max-width:none}
+footer p:last-child{display:flex;flex-wrap:wrap;gap:6px 24px}
+
+/* how I work: four steps on a line that ends in teaching */
+#how .lead-in{max-width:33em;margin-top:12px;font-size:19px}
+#how .path{margin-top:-96px}
+#web{display:block;width:100%;height:auto;overflow:visible}
+#web path{stroke:var(--ink);stroke-width:1.5;fill:none}
+#web circle{fill:var(--white);stroke:var(--ink);stroke-width:1.5;transition:fill .3s}
+#web circle.on{fill:var(--yellow)}
+#web text{font-size:18px;font-weight:750}
+#web .later{transition:opacity .6s}
+#web.wait .later:not(.go){opacity:0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr) 2fr;margin-top:14px}
+.steps li{padding-right:26px}
+.steps h3{font-size:18px;letter-spacing:-.01em}
+.steps p{text-wrap:balance;margin-top:4px;font-size:17px;line-height:1.45}
+
+@media(max-width:960px){.matters{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){footer .in{grid-template-columns:minmax(0,1fr)}#yours{max-width:460px}.jobs,.steps{grid-template-columns:minmax(0,1fr)}.steps{gap:18px}#how .path{margin-top:26px;display:flex;flex-direction:column-reverse;gap:30px}#web{max-width:460px}.jobs{gap:14px}}
+@media(max-width:560px){
+  .say .btn,.chips .btn{width:100%;justify-content:center}
+  .matters{grid-template-columns:minmax(0,1fr)}
+}

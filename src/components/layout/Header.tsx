@@ -205,6 +205,13 @@ const Header = () => {
             >
               Podcast
             </Link>
+            {/* A plain link: the portfolio is a standalone page outside this app */}
+            <a
+              href="/portfolio" 
+              className={`${getLinkStyle('/portfolio')} transition`}
+            >
+              Portfolio
+            </a>
           </nav>
 
           {/* CTA Button */}
@@ -297,6 +304,12 @@ const Header = () => {
             >
               Podcast
             </Link>
+            <a
+              href="/portfolio" 
+              className={`${getLinkStyle('/portfolio')} text-center transition-all duration-300 py-2 text-base border-b border-gray-100`}
+            >
+              Portfolio
+            </a>
           </div>
           <div className="mt-6 mb-2">
             <Link 

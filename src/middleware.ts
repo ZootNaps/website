@@ -49,10 +49,14 @@ export async function middleware(request: NextRequest) {
   // Add security headers
   const securityHeaders = new Headers(response.headers);
   
+  // The standalone portfolio page only loads its own files and Google Fonts.
+  const isPortfolio = pathname === '/portfolio' || (pathname.startsWith('/portfolio/') && pathname !== '/portfolio/content-creator');
+
   // Content Security Policy
   // Customize based on your needs
   securityHeaders.set(
     'Content-Security-Policy',
+    isPortfolio ? "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" :
     "default-src 'self'; script-src 'self' https://*.googletagmanager.com https://tagassistant.google.com https://*.google.com https://open.spotify.com https://*.spotify.com 'unsafe-inline'; style-src 'self' https://*.spotify.com 'unsafe-inline'; img-src 'self' data: https: https://*.spotify.com; font-src 'self' https://*.spotify.com; connect-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.google.com https://*.spotify.com; frame-src 'self' https://open.spotify.com https://*.spotify.com https://tagassistant.google.com https://www.youtube.com https://www.youtube-nocookie.com https://www.linkedin.com;"
   );
 

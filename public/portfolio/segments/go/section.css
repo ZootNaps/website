@@ -1,0 +1,142 @@
+/* Finished state is the default. .g-live (set by section.js) shows the "before" until each [data-s] gets .g-on. */
+#go{--ease:cubic-bezier(.3,.8,.3,1)}
+#go .g-intro{font-size:19px;margin-top:12px;max-width:none}
+#go time{color:inherit}
+#go b{font-weight:650}
+#go .g-job svg:not(.g-ink){width:16px;height:16px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* the recording, and go */
+#go .g-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:52px;align-items:center;margin-top:32px;scroll-margin-top:16px}
+#go .g-rec{position:relative}
+#go .g-wave{position:relative;height:88px;margin-top:4px}
+#go .g-wave svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:1.75;stroke-linecap:round}
+#go .g-wave svg+svg{stroke:var(--ink);clip-path:inset(0 calc(100% - var(--p,100%)) 0 0)}
+#go .g-clock{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:650;line-height:27px}
+#go .g-wave::after{content:"";position:absolute;right:-7px;top:0;bottom:0;border-right:1.5px solid var(--ink);transition:opacity .3s}
+#go .g-clock.g-hot+.g-wave::after{opacity:0}
+#go .g-clock i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
+#go .g-clock.g-hot i{background:var(--red)}
+#go .g-marks{position:relative;height:0}
+#go .g-marks li{position:absolute;left:var(--x);top:-3px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--yellow);border:1.5px solid var(--ink)}
+#go .g-marks li:nth-child(2)::after{content:"";position:absolute;left:4.25px;top:11.5px;height:58px;border-left:1.5px solid var(--ink)}
+#go .g-said{margin-left:36.7%;padding:18px 0 0 16px;height:70px;font-size:20px;line-height:1.3;max-width:none}
+#go .g-said q{background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 100% no-repeat}
+#go .g-said span{display:block;font-size:15px;color:var(--soft);margin-top:2px}
+#go .g-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:start;margin-top:9px;width:132px;height:132px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--white);font-size:22px;font-weight:750;line-height:1.2;transition:background .3s,color .3s,transform .25s var(--ease)}
+#go .g-btn svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg)}
+#go .g-btn small{font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:.2em}
+#go .g-live:not(.g-done) .g-btn small{display:none}
+#go .g-live:not(.g-run):not(.g-done) .g-btn{background:var(--yellow);color:var(--ink);font-size:40px}
+#go .g-live.g-wait:not(.g-run):not(.g-done) .g-btn{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#go .g-live:not(.g-run) .g-btn:hover{transform:scale(1.04)}
+#go .g-live:not(.g-run) .g-btn:active{transform:scale(.96)}
+#go .g-run .g-btn{cursor:default}
+#go .g-now{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* the work */
+#go .g-jobs{margin-top:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+#go .g-job{position:relative;font-size:15px;line-height:1.4}
+#go .g-job::before{content:"";position:absolute;left:0;top:-1.5px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);background:var(--yellow);transition:background .3s}
+#go .g-job::after{content:"";position:absolute;left:9.5px;top:4px;width:7px;height:12px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(42deg);transition:opacity .2s}
+#go .g-job h3{font-size:18px;line-height:26px;margin-bottom:18px;padding-left:36px}
+
+#go .g-files{position:relative;height:142px}
+#go .g-files li{position:absolute;left:calc(2.5% + var(--k)*19.5%);top:0;width:17%;height:72px;padding:7px 0;border:1.5px solid var(--ink);border-radius:4px;background:var(--white);display:grid;justify-items:center;gap:7px;align-content:start;font-size:11.5px;line-height:14px}
+#go .g-files li b{grid-area:1/1}
+#go .g-files li b:first-child{opacity:0}
+#go .g-folder{position:absolute;left:0;right:0;top:60px;bottom:0;padding:0 16px;display:flex;flex-direction:column;justify-content:center;border:1.5px solid var(--ink);border-radius:3px 8px 8px 8px;background:var(--yellow);font-size:16px;line-height:1.35}
+#go .g-folder b,#go .g-folder span{display:block}
+#go .g-folder span{font-size:14px}
+
+#go .g-notes li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;height:47.33px;align-items:center;border-bottom:1px solid var(--line)}
+#go .g-notes mark{background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 100% no-repeat;text-decoration:none;padding:1px 0}
+#go .g-live .g-notes mark{transition:background-size .5s var(--ease) .1s}
+#go .g-live .g-notes li:not(.g-on) mark{background-size:0 100%}
+#go .g-notes time{font-size:14px;line-height:1.5;color:var(--soft)}
+
+#go .g-msg{border:1.5px solid var(--ink);border-radius:12px 12px 12px 2px;padding:16px 16px 0;height:142px;transition:border-color .3s}
+#go .g-live .g-job:not(.g-ok) .g-msg{border-color:var(--line)}
+#go .g-msg li{display:flex;align-items:center;gap:9px;padding:3px 0}
+#go .g-msg ul{margin-top:8px}
+#go .g-sent{position:absolute;right:16px;top:16px;color:var(--soft)}
+
+#go .g-tasks li{position:relative;display:flex;justify-content:space-between;align-items:center;height:47.33px;padding-left:28px;border-bottom:1px solid var(--line)}
+#go .g-tasks li::before{content:"";position:absolute;left:0;top:13.5px;width:17px;height:17px;border:1.5px solid var(--ink);border-radius:50%}
+#go .g-tasks .g-had::before{background:var(--yellow)}
+#go .g-tasks .g-had::after{content:"";position:absolute;left:6px;top:16.5px;width:5px;height:8px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+
+#go .g-ink{position:absolute;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity .25s}
+#go .g-notes li{position:relative}
+#go .g-notes .g-ink{left:52px;top:17px;width:132px;height:14px}
+#go .g-msg{position:relative;background:var(--white)}
+#go .g-msg li{position:relative}
+#go .g-msg li::after{content:"";position:absolute;left:92px;right:0;bottom:5px;border-bottom:1px solid var(--line);opacity:0;transition:opacity .3s}
+#go .g-live .g-job:not(.g-ok) .g-msg li::after{opacity:1}
+
+/* before each piece is done */
+#go .g-live .g-marks li{opacity:0;background:var(--white);transition:opacity .3s,background .3s}
+#go .g-live .g-marks li.g-on{opacity:1}
+#go .g-live .g-marks li.g-hit{background:var(--yellow)}
+#go .g-live .g-said{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .5s var(--ease)}
+#go .g-live .g-said.g-on{opacity:1;transform:none}
+#go .g-live .g-said q{transition:background-size .5s var(--ease)}
+#go .g-live .g-said:not(.g-hit) q{background-size:0 100%}
+#go .g-live .g-btn circle{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+#go .g-live.g-run .g-btn circle{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 4s linear}
+#go .g-live.g-done .g-btn circle{stroke-dashoffset:0;opacity:1}
+#go .g-live .g-job:not(.g-ok)::before{background:var(--white)}
+#go .g-live .g-job:not(.g-ok)::after{opacity:0}
+#go .g-live .g-files li b{transition:opacity .25s .2s}
+#go .g-live .g-files li:not(.g-on) b:first-child{opacity:1}
+#go .g-live .g-files li:not(.g-on) b+b{opacity:0}
+#go .g-live .g-folder{transition:opacity .3s,transform .5s var(--ease)}
+#go .g-live .g-folder:not(.g-on){opacity:0;transform:translateY(16px)}
+#go .g-live :is(.g-notes p,.g-msg [data-s],.g-tasks time){transition:opacity .35s,transform .45s var(--ease)}
+#go .g-live :is(.g-notes li:not(.g-on) p,.g-msg [data-s]:not(.g-on),.g-tasks li:not(.g-on) time){opacity:0;transform:translateY(6px)}
+#go .g-live .g-tasks .g-had:not(.g-on)::before{background:none}
+#go .g-live .g-tasks .g-had:not(.g-on)::after{opacity:0}
+
+/* the pile, on wide screens */
+@media(min-width:1101px){
+  #go .g-live:not(.g-run):not(.g-done) .g-job h3{opacity:0}
+  #go .g-live:not(.g-run):not(.g-done) .g-job::before{opacity:0}
+  #go .g-live.g-run .g-job h3{transition:opacity .4s calc(.5s + var(--n)*.28s)}
+  #go .g-live.g-run .g-job::before{transition:background .3s,opacity .4s calc(.4s + var(--n)*.2s)}
+  #go .g-job:nth-child(1){--n:0}#go .g-job:nth-child(2){--n:1}#go .g-job:nth-child(3){--n:2}#go .g-job:nth-child(4){--n:3}
+  #go .g-live .g-mv{border-radius:5px;background:var(--white);transition:transform .8s cubic-bezier(.35,.9,.25,1),box-shadow .4s .5s,border-color .4s .5s}
+  #go .g-live .g-msg.g-mv{border-radius:12px 12px 12px 2px}
+  #go .g-live .g-mv.g-loose{transform:translate(var(--tx),var(--ty)) rotate(var(--tr))}
+  #go .g-live .g-notes .g-loose{box-shadow:0 0 0 1px var(--ink);border-color:transparent;border-radius:5px;padding-left:12px}
+  #go .g-live :is(.g-notes li,.g-tasks):not(.g-loose){border-radius:0}
+  #go .g-live .g-notes .g-mv{transition:transform .8s cubic-bezier(.35,.9,.25,1),box-shadow .4s .4s,border-color .4s .5s,border-radius .4s .5s,padding .9s}
+  #go .g-live .g-notes .g-loose .g-ink{left:66px}
+  #go .g-live .g-tasks.g-loose{box-shadow:0 0 0 12px var(--white),0 0 0 13px var(--ink)}
+  #go .g-live .g-loose .g-ink{opacity:1}
+  #go .g-live .g-loose:not(.g-lain){opacity:0;transform:translate(var(--tx),calc(var(--ty) - 14px)) rotate(var(--tr))}
+  #go .g-live .g-loose.g-lain{transition:transform .5s var(--ease),opacity .3s}
+  #go .g-live .g-job:not(.g-ok) .g-msg{border-color:var(--ink)}
+  #go .g-live .g-btn{z-index:3;transition:transform .6s cubic-bezier(.35,.9,.25,1),background .1s,color .1s,box-shadow .2s}
+  #go .g-live:not(.g-run):not(.g-done) .g-btn{transform:translate(var(--tx),var(--ty)) scale(1.18);box-shadow:0 0 0 9px var(--white)}
+  #go .g-live.g-wait:not(.g-run):not(.g-done) .g-btn{box-shadow:inset 0 0 0 1.3px var(--ink),0 0 0 9px var(--white)}
+  #go .g-live:not(.g-run):not(.g-done) .g-btn:hover{transform:translate(var(--tx),var(--ty)) scale(1.23)}
+}
+@media(max-width:1100px){
+  #go .g-live .g-files li{transition:transform .65s var(--ease)}
+  #go .g-live:not(.g-run):not(.g-done) .g-job{opacity:.42}
+  #go .g-live .g-files li:not(.g-on){transform:translate(calc(var(--mx)*1px - var(--k)*44px),calc(var(--my)*1px)) rotate(var(--r))}
+  #go .g-jobs{grid-template-columns:1fr 1fr;margin-top:44px}
+  #go .g-top{gap:28px}
+  #go .g-said{margin-left:0;padding-left:0}
+  #go .g-marks li:nth-child(2)::after{display:none}
+}
+@media(max-width:620px){
+  #go .g-wave .g-odd{display:none}
+  #go .g-top{display:block;margin-top:28px}
+  #go .g-said{height:auto;font-size:18px}
+  #go .g-wave::after{display:none}
+  #go .g-btn{margin:24px auto 0;scroll-margin-top:12px}
+  #go .g-jobs{grid-template-columns:1fr;gap:30px;margin-top:30px}
+  #go .g-job h3{margin-bottom:14px}
+}
+#go .g-still *,#go .g-still *::before,#go .g-still *::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){#go *,#go *::before,#go *::after{transition:none!important}}

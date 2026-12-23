@@ -28,7 +28,7 @@ import ExternalLink from "./_components/ExternalLink";
 import YouTubeFacade from "./_components/YouTubeFacade";
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  /portfolio — Gus Joseph's content portfolio, told as a story:
+//  /portfolio/content-creator — Gus Joseph's content portfolio, told as a story:
 //    Hero (creator) → Lex Fridman (the credential) → my own work → founder work
 //    → podcasts → close. Editorial look: serif headings, soft bands, loose embeds.
 //

@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   poweredByHeader: false, // Remove X-Powered-By header for security
+  async rewrites() {
+    // The portfolio is a standalone page, copied in by scripts/update-portfolio.mjs.
+    return [{ source: '/portfolio', destination: '/portfolio/index.html' }];
+  },
   async redirects() {
     return [
       // Redirect old service pages to home
