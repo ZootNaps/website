@@ -162,7 +162,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
+          <nav className="hidden lg:flex space-x-8">
             <button 
               onClick={() => scrollToSection('home')}
               className={`${getNavItemStyle('home')} transition`}
@@ -180,12 +180,6 @@ const Header = () => {
               className={`${getNavItemStyle('process')} transition`}
             >
               Process
-            </button>
-            <button 
-              onClick={() => scrollToSection('pricing')}
-              className={`${getNavItemStyle('pricing')} transition`}
-            >
-              Pricing
             </button>
             <button 
               onClick={() => scrollToSection('faq')}
@@ -217,14 +211,14 @@ const Header = () => {
           {/* CTA Button */}
           <Link 
             href="/contact" 
-            className="hidden md:inline-block bg-secondary hover:bg-secondary/90 text-white font-medium py-2 px-6 rounded-md transition"
+            className="hidden lg:inline-block bg-secondary hover:bg-secondary/90 text-white font-medium py-2 px-6 rounded-md transition"
           >
             Contact Us
           </Link>
 
           {/* Mobile menu toggle */}
           <button 
-            className="md:hidden text-primary focus:outline-hidden relative h-10 w-10 flex items-center justify-center"
+            className="lg:hidden text-primary focus:outline-hidden relative h-10 w-10 flex items-center justify-center"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           >
@@ -254,7 +248,7 @@ const Header = () => {
 
       {/* Mobile Navigation */}
       <div 
-        className={`md:hidden fixed top-[56px] left-0 w-full h-auto max-h-[calc(100vh-56px)] overflow-y-auto bg-white shadow-lg z-40 transition-all duration-500 ease-[cubic-bezier(0.34,1.16,0.64,1)] transform ${
+        className={`lg:hidden fixed top-[56px] left-0 w-full h-auto max-h-[calc(100vh-56px)] overflow-y-auto bg-white shadow-lg z-40 transition-all duration-500 ease-[cubic-bezier(0.34,1.16,0.64,1)] transform ${
           mobileMenuOpen 
             ? 'translate-y-0 opacity-100' 
             : '-translate-y-4 opacity-0 pointer-events-none'
@@ -279,12 +273,6 @@ const Header = () => {
               className={`${getNavItemStyle('process')} text-center transition-all duration-300 py-2 text-base border-b border-gray-100`}
             >
               Process
-            </button>
-            <button 
-              onClick={() => scrollToSection('pricing')}
-              className={`${getNavItemStyle('pricing')} text-center transition-all duration-300 py-2 text-base border-b border-gray-100`}
-            >
-              Pricing
             </button>
             <button 
               onClick={() => scrollToSection('faq')}
