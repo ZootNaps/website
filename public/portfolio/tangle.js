@@ -12,7 +12,7 @@ const split = matchMedia('(min-width:1080px)'); // headline and picture side by 
 let L, strands, frame, idle, straight = false;
 
 function setup() {
-  const W = svg.clientWidth, tiny = W < 560, dy = tiny ? 42 : split.matches ? clip((innerHeight - 212)/9, 48, 58) : 52;
+  const W = svg.clientWidth, tiny = W < 640, dy = tiny ? 42 : split.matches ? clip((innerHeight - 212)/9, 48, 58) : 52;
   L = tiny ? {y0: 240, H: 656, Me: [46, 44], Cl: [52, 176], x: 98, box: [-12, 120, W + 24, 536]} : {y0: 40, H: 9*dy + 80, Me: [42, 4.5*dy + 40], Cl: [234, 4.5*dy + 40], x: 346, box: [170, 0, W - 170, 9*dy + 80]};
   const {y0, H} = L; Object.assign(L, {W, tiny, dy, me: [W/2, H/2], ring: [W*(tiny ? .37 : .38), H/2 - 48], r: 40, R: 46, bead: tiny ? 11 : 13, f: tiny ? 16 : 17}); L.g = L.x + 2*L.bead + (tiny ? 18 : 15);
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
