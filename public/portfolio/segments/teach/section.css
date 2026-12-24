@@ -1,0 +1,48 @@
+#teach{padding-bottom:clamp(40px,4vw,56px)}
+#teach .story,#background .story{margin-top:12px;font-size:19px;max-width:41em}
+
+/* four weeks: the same people, seen from above, sit in rows for a lesson and in a circle for office hours */
+#teach .weeks{display:grid;grid-template-columns:repeat(4,1fr);margin-top:34px}
+#teach svg{display:block;width:calc(100% - 28px);height:auto;overflow:visible}
+#teach h3{margin-top:22px;padding-top:14px;border-top:1.5px solid var(--ink);font-size:21px}
+#teach small{display:block;margin-bottom:1px;font-size:15px;font-weight:400;color:var(--soft)}
+#teach li p{margin-top:5px;padding-right:28px;line-height:1.45;text-wrap:balance}
+#teach svg *{fill:var(--white);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#teach svg g{stroke:none}
+#teach .talks *{fill:var(--yellow)}
+#teach .thing *{fill:none}
+#teach svg text{fill:var(--ink);stroke:none;font-size:16px;font-weight:750;text-anchor:middle}
+#teach .who{transition:transform 1.1s cubic-bezier(.45,.05,.25,1)}
+#teach .who *{transition:fill .4s .7s}
+#teach .thing,#teach svg text{transition:opacity .4s .8s}
+#teach .before .thing,#teach .before text{opacity:0}
+#teach .before .who *{fill:var(--white)}
+
+/* the left column reads down as one sentence, each part next to the job it came from */
+#background{padding-top:clamp(40px,4vw,56px)}
+#background .parts{margin-top:24px;border-bottom:1.5px solid var(--ink)}
+#background li{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,2.8fr) minmax(0,5fr);gap:0 28px;align-items:center;min-height:76px;border-top:1.5px solid var(--ink)}
+#background .part{font-size:clamp(24px,2.5vw,34px);font-stretch:88%;font-weight:750;letter-spacing:-.015em;line-height:1.1;align-self:stretch;display:flex;align-items:center;padding:8px 22px;background:linear-gradient(var(--yellow),var(--yellow)) no-repeat 0 0/100% 100%;transition:background-size .5s cubic-bezier(.45,.05,.25,1)}
+#background .wait .part:not(.on){background-size:0 100%}
+#background h3{padding:6px 0;font-size:18px}
+#background h3 span{display:block;font-size:16px;font-weight:400;color:var(--soft)}
+#background li p:last-child{padding:8px 0;line-height:1.42;text-wrap:balance}
+#background b{font-weight:700}
+
+@media(max-width:1000px){
+  #teach .weeks{grid-template-columns:1fr 1fr;gap:32px 0}
+  #background li{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  #background h3{align-self:end;padding:12px 0 0}
+  #background li p:last-child{align-self:start;padding:0 0 12px}
+  #background .part{grid-row:1/3}
+  #background h3 span{display:inline;margin-left:6px}
+}
+@media(max-width:560px){
+  #teach svg{width:calc(100% - 18px)}
+  #teach h3{font-size:19px}
+  #teach li p{padding-right:18px;font-size:16px}
+  #teach svg text{font-size:24px}
+  #background li{display:block}
+  #background .part{font-size:27px;padding:10px 14px}
+  #background h3 span{display:block;margin:0}
+}

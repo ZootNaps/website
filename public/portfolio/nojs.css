@@ -1,0 +1,5 @@
+/* Without JavaScript: the words that a sample would have brought in, and nothing that cannot work. */
+#process .in{height:auto!important;padding-block:48px}
+#process .of-scene,#process .btn,#process [data-of=then],#review .rv-win,#report .rp-stage,#report .rp-foot,#go .g-btn,#create .cr-box,#create .try,#built .b-pic,#built .b-months,#teach svg{display:none!important}
+#process [data-of]{opacity:1!important;transform:none!important}
+#process .of-time{margin-top:24px!important}

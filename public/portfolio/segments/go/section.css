@@ -1,142 +1,233 @@
-/* Finished state is the default. .g-live (set by section.js) shows the "before" until each [data-s] gets .g-on. */
-#go{--ease:cubic-bezier(.3,.8,.3,1)}
-#go .g-intro{font-size:19px;margin-top:12px;max-width:none}
-#go time{color:inherit}
-#go b{font-weight:650}
-#go .g-job svg:not(.g-ink){width:16px;height:16px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-
-/* the recording, and go */
-#go .g-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:52px;align-items:center;margin-top:32px;scroll-margin-top:16px}
-#go .g-rec{position:relative}
-#go .g-wave{position:relative;height:88px;margin-top:4px}
-#go .g-wave svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:1.75;stroke-linecap:round}
-#go .g-wave svg+svg{stroke:var(--ink);clip-path:inset(0 calc(100% - var(--p,100%)) 0 0)}
-#go .g-clock{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:650;line-height:27px}
-#go .g-wave::after{content:"";position:absolute;right:-7px;top:0;bottom:0;border-right:1.5px solid var(--ink);transition:opacity .3s}
-#go .g-clock.g-hot+.g-wave::after{opacity:0}
-#go .g-clock i{width:9px;height:9px;border-radius:50%;background:var(--ink)}
-#go .g-clock.g-hot i{background:var(--red)}
-#go .g-marks{position:relative;height:0}
-#go .g-marks li{position:absolute;left:var(--x);top:-3px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--yellow);border:1.5px solid var(--ink)}
-#go .g-marks li:nth-child(2)::after{content:"";position:absolute;left:4.25px;top:11.5px;height:58px;border-left:1.5px solid var(--ink)}
-#go .g-said{margin-left:36.7%;padding:18px 0 0 16px;height:70px;font-size:20px;line-height:1.3;max-width:none}
-#go .g-said q{background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 100% no-repeat}
-#go .g-said span{display:block;font-size:15px;color:var(--soft);margin-top:2px}
-#go .g-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:start;margin-top:9px;width:132px;height:132px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--white);font-size:22px;font-weight:750;line-height:1.2;transition:background .3s,color .3s,transform .25s var(--ease)}
-#go .g-btn svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg)}
-#go .g-btn small{font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:.2em}
-#go .g-live:not(.g-done) .g-btn small{display:none}
-#go .g-live:not(.g-run):not(.g-done) .g-btn{background:var(--yellow);color:var(--ink);font-size:40px}
-#go .g-live.g-wait:not(.g-run):not(.g-done) .g-btn{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
-#go .g-live:not(.g-run) .g-btn:hover{transform:scale(1.04)}
-#go .g-live:not(.g-run) .g-btn:active{transform:scale(.96)}
-#go .g-run .g-btn{cursor:default}
+/* The finished state is the default. .g-live (set by section.js) holds each piece back until it happens. */
+/* --go-z is 1 while we record (the tracks fill the stage) and 0 once the recording has stopped. */
+#go{--ease:cubic-bezier(.3,.8,.3,1);--gut:76px;--side:212px;--lane:36px;--me:46px;--say:50px;--up:96px;--up-me:92px;--big:5px;--round:104px;--cw:76px;--ch:42px;--row:62px;overflow-x:clip}
+#go .g-defs{position:absolute}
+#go .g-intro{font-size:19px;margin-top:12px;max-width:56em}
 #go .g-now{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#go .g-stage{--go-z:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--side);margin-top:26px;transition:--go-z .9s cubic-bezier(.5,0,.15,1)}
+#go .g-stage.g-big{--go-z:1}
 
-/* the work */
-#go .g-jobs{margin-top:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
-#go .g-job{position:relative;font-size:15px;line-height:1.4}
-#go .g-job::before{content:"";position:absolute;left:0;top:-1.5px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);background:var(--yellow);transition:background .3s}
-#go .g-job::after{content:"";position:absolute;left:9.5px;top:4px;width:7px;height:12px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(42deg);transition:opacity .2s}
-#go .g-job h3{font-size:18px;line-height:26px;margin-bottom:18px;padding-left:36px}
+/* the recording */
+#go .g-tracks{--l:calc(var(--lane) + var(--go-z)*var(--up));--m:calc(var(--me) + var(--go-z)*var(--up-me));position:relative;z-index:2;height:calc(2*var(--lane) + var(--me) + var(--say))}
+#go .g-lanes{display:grid;grid-template-columns:var(--gut) minmax(0,1fr);grid-template-rows:var(--l) var(--l) var(--m);align-items:center;font-size:17px;color:var(--soft)}
+#go .g-lanes>*{grid-column:1}
+#go .g-lanes>b{color:var(--ink);font-weight:750}
+#go .g-tape{grid-area:1/2/4/3;align-self:stretch;position:relative;display:grid;grid-template-rows:subgrid}
+#go .g-tape>i{grid-column:1;align-self:center;border-top:1.5px solid var(--line)}
+#go .g-taped{position:absolute;inset:0;clip-path:inset(-4px calc(100% - var(--p,100%)) -4px 0)}
+#go .g-taped>svg{position:absolute;left:0;top:0;width:100%;height:var(--l);stroke:#8b877d}
+#go .g-taped>svg+svg{top:var(--l)}
+#go .g-wave{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linecap:round}
+#go .g-mark{position:absolute;left:var(--x);width:var(--w);bottom:2px;height:calc(var(--ch) + var(--go-z)*var(--up-me));border:1.5px dashed #a8a498;border-radius:6px;background:var(--white)}
+#go .g-mark em{position:absolute;inset:-1.5px;opacity:0}
+#go :is(.g-mark em,.g-clip){display:block;border:1.5px solid var(--ink);border-radius:6px;background:var(--yellow)}
+#go :is(.g-mark em,.g-clip) svg{display:block;width:100%;height:100%;padding:0 5px}
+#go .g-mark time{position:absolute;left:calc(100% + 3px);top:calc(50% - 12px);padding:0 9px 0 7px;background:var(--white);font-size:15px;line-height:24px}
+#go .g-tape::after{content:"";position:absolute;left:var(--p,100%);top:0;bottom:0;border-left:1.5px solid var(--red);opacity:0}
+#go .g-hot .g-tape::after{opacity:1}
+#go .g-says{position:absolute;left:var(--gut);right:0;top:calc(2*var(--l) + var(--m))}
+#go .g-say{position:absolute;left:var(--x);top:0;width:12em;padding:calc(3px + var(--go-z)*7px) 0 0 11px;border-left:1.5px solid var(--ink);color:var(--ink);font-size:calc(17px + var(--go-z)*var(--big));font-stretch:92%;font-weight:650;line-height:1.28;opacity:0}
+#go .g-say:last-child{width:13em}
+#go mark{color:inherit;background:linear-gradient(var(--yellow),var(--yellow)) 0 60%/100% 86% no-repeat}
 
-#go .g-files{position:relative;height:142px}
-#go .g-files li{position:absolute;left:calc(2.5% + var(--k)*19.5%);top:0;width:17%;height:72px;padding:7px 0;border:1.5px solid var(--ink);border-radius:4px;background:var(--white);display:grid;justify-items:center;gap:7px;align-content:start;font-size:11.5px;line-height:14px}
-#go .g-files li b{grid-area:1/1}
-#go .g-files li b:first-child{opacity:0}
-#go .g-folder{position:absolute;left:0;right:0;top:60px;bottom:0;padding:0 16px;display:flex;flex-direction:column;justify-content:center;border:1.5px solid var(--ink);border-radius:3px 8px 8px 8px;background:var(--yellow);font-size:16px;line-height:1.35}
-#go .g-folder b,#go .g-folder span{display:block}
-#go .g-folder span{font-size:14px}
+/* the timer, and the button beside it */
+#go .g-corner{z-index:3;position:relative;height:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+#go .g-clock{font-size:15px;font-weight:650;line-height:1.3}
+#go .g-clock time{display:block;color:var(--ink);font-size:46px;font-stretch:88%;font-weight:750;letter-spacing:-.02em;line-height:1}
+#go .g-word::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--ink)}
+#go .g-hot .g-word::before{background:var(--red)}
+#go .g-btn{position:absolute;right:0;top:70px;display:grid;place-items:center;width:186px;height:56px;padding:0;border:2px solid var(--ink);border-radius:8px;background:var(--yellow);font-size:19px;font-weight:700;line-height:1.2;white-space:nowrap}
+#go .g-btn:hover{background:var(--ink);color:var(--yellow)}
+#go .g-btn span{display:flex;align-items:center;gap:11px}
+#go .g-btn span::before{content:"";width:14px;height:17px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#go .g-live:is(.g-roll,.g-ready) .g-btn{border-width:1.5px;border-radius:60px;color:var(--ink)}
+#go .g-live:is(.g-roll,.g-ready) .g-btn span::before{display:none}
+#go .g-btn:active{transform:scale(.95)}
 
-#go .g-notes li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;height:47.33px;align-items:center;border-bottom:1px solid var(--line)}
-#go .g-notes mark{background:linear-gradient(var(--yellow),var(--yellow)) 0 0/100% 100% no-repeat;text-decoration:none;padding:1px 0}
-#go .g-live .g-notes mark{transition:background-size .5s var(--ease) .1s}
-#go .g-live .g-notes li:not(.g-on) mark{background-size:0 100%}
-#go .g-notes time{font-size:14px;line-height:1.5;color:var(--soft)}
+/* three places, side by side */
+#go .g-low{grid-column:1/-1;display:grid;grid-template:"files brief dates" auto "d1 d2 d3" auto/27.5% minmax(0,1fr) 19.5%;gap:13px 36px;margin-top:18px}
+#go .g-files{grid-area:files}#go .g-brief{grid-area:brief}#go .g-asana{grid-area:dates}#go .g-d1{grid-area:d1}#go .g-d2{grid-area:d2}#go .g-d3{grid-area:d3}
+#go h3{font-size:22px;font-stretch:90%;font-weight:750;line-height:1.2}
+#go .g-done{display:flex;gap:9px;font-size:18px;font-stretch:92%;line-height:22px;font-weight:650}
+#go .g-tick{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#go .g-tick circle{fill:var(--yellow)}
 
-#go .g-msg{border:1.5px solid var(--ink);border-radius:12px 12px 12px 2px;padding:16px 16px 0;height:142px;transition:border-color .3s}
-#go .g-live .g-job:not(.g-ok) .g-msg{border-color:var(--line)}
-#go .g-msg li{display:flex;align-items:center;gap:9px;padding:3px 0}
-#go .g-msg ul{margin-top:8px}
-#go .g-sent{position:absolute;right:16px;top:16px;color:var(--soft)}
+/* the files */
+#go .g-files{position:relative;container-type:size}
+#go .g-back{position:absolute;inset:22cqh 0 0;border:1.5px solid var(--ink);border-radius:10px;background:var(--pale)}
+#go .g-files li{position:absolute;z-index:calc(1 + var(--r));left:calc(5cqw + var(--c)*31.5cqw);top:calc(4cqh + var(--r)*26cqh);width:27cqw;aspect-ratio:62/84;font-size:15px;line-height:20px;text-align:center}
+#go .g-files li svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+#go .g-files :is(s,b){position:absolute;inset:8.6cqw 0 auto;font-weight:700;text-decoration:none}
+#go .g-files s{opacity:0}
+#go .g-face{position:absolute;z-index:3;inset:55cqh 0 0;display:flex;align-items:flex-end;padding:18px;border:1.5px solid var(--ink);border-radius:10px;background:var(--yellow)}
 
-#go .g-tasks li{position:relative;display:flex;justify-content:space-between;align-items:center;height:47.33px;padding-left:28px;border-bottom:1px solid var(--line)}
-#go .g-tasks li::before{content:"";position:absolute;left:0;top:13.5px;width:17px;height:17px;border:1.5px solid var(--ink);border-radius:50%}
-#go .g-tasks .g-had::before{background:var(--yellow)}
-#go .g-tasks .g-had::after{content:"";position:absolute;left:6px;top:16.5px;width:5px;height:8px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+/* the brief */
+#go .g-brief{position:relative;z-index:4;padding:20px 22px 22px;border:1.5px solid var(--ink);border-radius:12px;background:var(--white)}
+#go .g-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+#go .g-head h3{font-size:26px;letter-spacing:-.01em}
+#go .g-draft{font-size:15px;color:var(--soft);opacity:0}
+#go .g-brief h4{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:12px 0 10px;line-height:24px}
+#go .g-by{font-weight:400;color:var(--soft)}
+#go .g-claude{display:inline-block;padding:0 9px;border-radius:5px;background:var(--ink);color:var(--white);font-size:14px;font-weight:650;line-height:23px}
+#go .g-notes{display:grid;gap:8px}
+#go .g-notes li{position:relative;display:grid;grid-template-columns:var(--cw) minmax(0,1fr);column-gap:14px;align-content:center;min-height:var(--row);padding:6px 10px 6px 9px;border-radius:8px}
+#go .g-notes li>*{position:relative}
+#go .g-notes li::before{content:"";position:absolute;inset:0;border:1.5px dashed #b5b1a5;border-radius:8px}
+#go .g-notes .g-sheet{position:absolute;inset:0;border:1.5px solid var(--ink);border-radius:8px;background:var(--pale)}
+#go .g-clip{grid-area:1/1/3/2;align-self:center;z-index:2;width:var(--cw);height:var(--ch)}
+#go .g-notes time{grid-area:1/2;font-size:15px;line-height:21px}
+#go .g-notes q{grid-area:2/2;font-size:19px;font-stretch:90%;font-weight:650;line-height:1.25}
+#go .g-notes .g-hum{grid-area:2/2;align-self:center;width:100%;height:26px;opacity:0}
 
-#go .g-ink{position:absolute;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity .25s}
-#go .g-notes li{position:relative}
-#go .g-notes .g-ink{left:52px;top:17px;width:132px;height:14px}
-#go .g-msg{position:relative;background:var(--white)}
-#go .g-msg li{position:relative}
-#go .g-msg li::after{content:"";position:absolute;left:92px;right:0;bottom:5px;border-bottom:1px solid var(--line);opacity:0;transition:opacity .3s}
-#go .g-live .g-job:not(.g-ok) .g-msg li::after{opacity:1}
+/* the dates */
+#go .g-asana{display:flex;flex-direction:column;padding:20px 20px 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--white)}
+#go .g-asana ul{flex:1;display:grid;margin:10px 0 12px;border-block:1px solid var(--line)}
+#go .g-asana li{position:relative;display:grid;align-content:center;padding-left:32px;font-size:15px;line-height:1.3;color:var(--soft)}
+#go .g-asana li+li{border-top:1px solid var(--line)}
+#go .g-asana li time{color:var(--ink);font-size:23px;font-stretch:90%;font-weight:750;line-height:1.2}
+#go .g-asana li::before{content:"";position:absolute;left:0;top:calc(50% - 10px);width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%}
+#go .g-asana .g-had::before{background:var(--yellow)}
+#go .g-asana .g-had::after{content:"";position:absolute;left:7.5px;top:calc(50% - 6px);width:5px;height:9px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
 
-/* before each piece is done */
-#go .g-live .g-marks li{opacity:0;background:var(--white);transition:opacity .3s,background .3s}
-#go .g-live .g-marks li.g-on{opacity:1}
-#go .g-live .g-marks li.g-hit{background:var(--yellow)}
-#go .g-live .g-said{opacity:0;transform:translateY(-6px);transition:opacity .4s,transform .5s var(--ease)}
-#go .g-live .g-said.g-on{opacity:1;transform:none}
-#go .g-live .g-said q{transition:background-size .5s var(--ease)}
-#go .g-live .g-said:not(.g-hit) q{background-size:0 100%}
-#go .g-live .g-btn circle{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
-#go .g-live.g-run .g-btn circle{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 4s linear}
-#go .g-live.g-done .g-btn circle{stroke-dashoffset:0;opacity:1}
-#go .g-live .g-job:not(.g-ok)::before{background:var(--white)}
-#go .g-live .g-job:not(.g-ok)::after{opacity:0}
-#go .g-live .g-files li b{transition:opacity .25s .2s}
-#go .g-live .g-files li:not(.g-on) b:first-child{opacity:1}
-#go .g-live .g-files li:not(.g-on) b+b{opacity:0}
-#go .g-live .g-folder{transition:opacity .3s,transform .5s var(--ease)}
-#go .g-live .g-folder:not(.g-on){opacity:0;transform:translateY(16px)}
-#go .g-live :is(.g-notes p,.g-msg [data-s],.g-tasks time){transition:opacity .35s,transform .45s var(--ease)}
-#go .g-live :is(.g-notes li:not(.g-on) p,.g-msg [data-s]:not(.g-on),.g-tasks li:not(.g-on) time){opacity:0;transform:translateY(6px)}
-#go .g-live .g-tasks .g-had:not(.g-on)::before{background:none}
-#go .g-live .g-tasks .g-had:not(.g-on)::after{opacity:0}
+/* Claude's hand */
+#go .g-hand{position:absolute;left:0;top:0;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+#go .g-hand.g-on{opacity:1}
+#go .g-hand svg{display:block;width:30px;height:30px;margin:-3px 0 0 -4px;fill:var(--ink);stroke:var(--white);stroke-width:1.5;stroke-linejoin:round;transform-origin:4px 3px;transition:transform .15s}
+#go .g-hand.g-grab svg{transform:scale(.84)}
+#go .g-hand .g-claude{position:absolute;left:21px;top:19px;font-size:17px;line-height:29px;padding:0 11px;border-radius:6px}
 
-/* the pile, on wide screens */
-@media(min-width:1101px){
-  #go .g-live:not(.g-run):not(.g-done) .g-job h3{opacity:0}
-  #go .g-live:not(.g-run):not(.g-done) .g-job::before{opacity:0}
-  #go .g-live.g-run .g-job h3{transition:opacity .4s calc(.5s + var(--n)*.28s)}
-  #go .g-live.g-run .g-job::before{transition:background .3s,opacity .4s calc(.4s + var(--n)*.2s)}
-  #go .g-job:nth-child(1){--n:0}#go .g-job:nth-child(2){--n:1}#go .g-job:nth-child(3){--n:2}#go .g-job:nth-child(4){--n:3}
-  #go .g-live .g-mv{border-radius:5px;background:var(--white);transition:transform .8s cubic-bezier(.35,.9,.25,1),box-shadow .4s .5s,border-color .4s .5s}
-  #go .g-live .g-msg.g-mv{border-radius:12px 12px 12px 2px}
-  #go .g-live .g-mv.g-loose{transform:translate(var(--tx),var(--ty)) rotate(var(--tr))}
-  #go .g-live .g-notes .g-loose{box-shadow:0 0 0 1px var(--ink);border-color:transparent;border-radius:5px;padding-left:12px}
-  #go .g-live :is(.g-notes li,.g-tasks):not(.g-loose){border-radius:0}
-  #go .g-live .g-notes .g-mv{transition:transform .8s cubic-bezier(.35,.9,.25,1),box-shadow .4s .4s,border-color .4s .5s,border-radius .4s .5s,padding .9s}
-  #go .g-live .g-notes .g-loose .g-ink{left:66px}
-  #go .g-live .g-tasks.g-loose{box-shadow:0 0 0 12px var(--white),0 0 0 13px var(--ink)}
-  #go .g-live .g-loose .g-ink{opacity:1}
-  #go .g-live .g-loose:not(.g-lain){opacity:0;transform:translate(var(--tx),calc(var(--ty) - 14px)) rotate(var(--tr))}
-  #go .g-live .g-loose.g-lain{transition:transform .5s var(--ease),opacity .3s}
-  #go .g-live .g-job:not(.g-ok) .g-msg{border-color:var(--ink)}
-  #go .g-live .g-btn{z-index:3;transition:transform .6s cubic-bezier(.35,.9,.25,1),background .1s,color .1s,box-shadow .2s}
-  #go .g-live:not(.g-run):not(.g-done) .g-btn{transform:translate(var(--tx),var(--ty)) scale(1.18);box-shadow:0 0 0 9px var(--white)}
-  #go .g-live.g-wait:not(.g-run):not(.g-done) .g-btn{box-shadow:inset 0 0 0 1.3px var(--ink),0 0 0 9px var(--white)}
-  #go .g-live:not(.g-run):not(.g-done) .g-btn:hover{transform:translate(var(--tx),var(--ty)) scale(1.23)}
+/* before each piece happens */
+#go .g-live .g-mark em{opacity:1}
+#go .g-live .g-mark.g-off em{opacity:0}
+#go .g-live .g-say{opacity:1;transition:opacity .25s,translate .35s var(--ease)}
+#go .g-live .g-say:not(.g-on){border-color:transparent}
+#go .g-live .g-say.g-off{opacity:0;translate:0 -14px}
+#go .g-live .g-say span{opacity:0;transition:opacity .15s}
+#go .g-live .g-say span.g-on{opacity:1}
+#go .g-live .g-say mark{transition:background-size .35s var(--ease)}
+#go .g-live .g-say mark:not(:has(.g-on)){background-size:0 86%}
+#go .g-live .g-btn{transition:width .45s var(--ease),height .45s var(--ease),top .45s var(--ease),background .25s,border-color .25s,transform .2s}
+#go .g-live.g-roll .g-btn{top:72px;width:60px;height:60px;border-color:var(--ink);background:var(--white)}
+#go .g-live.g-roll .g-btn:hover{background:var(--pale)}
+#go .g-live.g-roll .g-btn span{width:20px;height:20px;border-radius:4px;background:var(--red);font-size:0}
+#go .g-live.g-ready .g-btn{top:72px;width:var(--round);height:var(--round);border-color:var(--ink);background:var(--yellow);font-size:44px;font-weight:750;font-stretch:92%}
+#go .g-live.g-ready .g-btn:hover{background:var(--yellow);transform:scale(1.05)}
+#go .g-live.g-ready .g-btn:active{transform:scale(.95)}
+#go .g-live.g-ready .g-btn::after{content:"";position:absolute;inset:-1.5px;border:1.5px solid var(--ink);border-radius:50%;opacity:0;animation:go-ring 1.8s .7s 2 ease-out}
+#go .g-live .g-low>*{transition:opacity .4s,transform .8s var(--ease)}
+/* they come up once the tracks have made room */
+#go .g-live.g-ready .g-files{transition-delay:.4s}
+#go .g-live.g-ready .g-brief{transition-delay:.5s}
+#go .g-live.g-ready .g-asana{transition-delay:.6s}
+#go .g-live:not(.g-set) .g-low>*{opacity:0;transform:translateY(70px);transition-delay:0s}
+#go .g-live.g-out .g-low>*{opacity:0;transform:none;transition:opacity .2s}
+#go .g-live .g-files li{transition:transform .7s cubic-bezier(.45,.05,.2,1) calc((var(--c) + 3*var(--r))*60ms),opacity .25s calc((var(--c) + 3*var(--r))*60ms)}
+#go .g-live.g-ready .g-files li{transition-delay:calc(.5s + (var(--c) + 3*var(--r))*60ms)}
+#go .g-live .g-files:not(.g-on) li{transform:translate(calc(var(--px)*1cqw - 5cqw - var(--c)*31.5cqw),calc(var(--py)*1cqh - 4cqh - var(--r)*26cqh)) rotate(var(--tilt))}
+#go .g-live:not(.g-set) .g-files li{opacity:0;transform:translate(calc(var(--px)*1cqw - 5cqw - var(--c)*31.5cqw),calc(var(--py)*1cqh - 30cqh - var(--r)*26cqh)) rotate(0deg)}
+#go .g-live .g-files :is(s,b){transition:opacity .25s .5s}
+#go .g-live .g-files:not(.g-on) s{opacity:1}
+#go .g-live .g-files:not(.g-on) b{opacity:0}
+#go .g-live :is(.g-back,.g-face){transition:opacity .25s,transform .5s var(--ease)}
+#go .g-live .g-files:not(.g-on) :is(.g-back,.g-face){opacity:0;transform:translateY(24px)}
+#go .g-live .g-brief:not(.g-on) .g-draft{opacity:1}
+#go .g-live .g-by{transition:opacity .25s}
+#go .g-live .g-brief:not(.g-on) .g-by{opacity:0}
+#go .g-live .g-asana li time{transition:opacity .3s,transform .4s var(--ease)}
+#go .g-live .g-asana li:nth-child(2) time{transition-delay:.15s}
+#go .g-live .g-asana li:nth-child(3) time{transition-delay:.3s}
+#go .g-live .g-asana:not(.g-on) li time{opacity:0;transform:translateX(-10px)}
+#go .g-live .g-asana:not(.g-on) .g-had::before{background:none}
+#go .g-live .g-asana:not(.g-on) .g-had::after{opacity:0}
+/* the last thing: each place says it is done */
+#go .g-live .g-done{transition:opacity .25s,transform .45s var(--ease)}
+#go .g-live .g-done:not(.g-on){opacity:0;transform:translateY(16px);transition:none}
+/* a clip opens into a note: the yellow box grows to the full line, the waveform runs across it and turns into the words */
+#go .g-live .g-sheet{transition:inset .4s var(--ease),background .5s .55s}
+#go .g-live .g-notes q{clip-path:inset(-3px);transition:clip-path .6s linear .28s}
+#go .g-live .g-open .g-hum{animation:go-hum .88s linear}
+#go .g-live .g-notes time{transition:opacity .2s .2s}
+#go .g-live li:not(.g-open) .g-sheet{inset:calc(50% - var(--ch)/2) calc(100% - 9px - var(--cw)) calc(50% - var(--ch)/2) 9px;background:var(--yellow);opacity:0;transition:none}
+#go .g-live li:not(.g-open) .g-clip{visibility:hidden}
+#go .g-live li.g-fly .g-clip{visibility:visible;z-index:8}
+#go .g-live li.g-fly{z-index:8}
+#go .g-live li:not(.g-open) q{clip-path:inset(-3px 100% -3px -3px);transition:none}
+#go .g-live .g-notes li:not(.g-open) time{opacity:0;transition:none}
+
+/* the pile: across and down in hundredths of its place, and tilt */
+#go .g-files li:nth-child(1){--px:9;--py:10;--tilt:-13deg}
+#go .g-files li:nth-child(2){--px:41;--py:3;--tilt:7deg}
+#go .g-files li:nth-child(3){--px:63;--py:22;--tilt:16deg}
+#go .g-files li:nth-child(4){--px:22;--py:36;--tilt:9deg}
+#go .g-files li:nth-child(5){--px:52;--py:50;--tilt:-9deg}
+#go .g-files li:nth-child(6){--px:28;--py:62;--tilt:-4deg}
+
+/* a short laptop screen */
+@media(min-width:821px) and (max-height:848px){
+  #go{--lane:28px;--me:42px;--say:44px;--up:74px;--up-me:62px;--big:4px;--ch:38px;--row:56px;--round:92px;padding-block:22px}
+  #go .step{margin-bottom:8px}
+  #go .g-intro{margin-top:6px;font-size:18px;line-height:1.42}
+  #go .g-stage{margin-top:16px}
+  #go .g-say{font-size:calc(16px + var(--go-z)*var(--big))}
+  #go .g-clock time{font-size:40px}
+  #go .g-live.g-ready .g-btn{top:58px;font-size:36px}
+  #go .g-low{margin-top:24px}
+  #go .g-brief{padding:12px 18px 14px}
+  #go .g-head{padding-bottom:7px}
+  #go .g-head h3{font-size:23px}
+  #go .g-brief h4{margin:7px 0 6px}
+  #go .g-notes{gap:6px}
+  #go .g-notes li{padding-block:3px}
+  #go .g-notes q{font-size:18px}
+  #go .g-asana{padding:14px 18px}
 }
-@media(max-width:1100px){
-  #go .g-live .g-files li{transition:transform .65s var(--ease)}
-  #go .g-live:not(.g-run):not(.g-done) .g-job{opacity:.42}
-  #go .g-live .g-files li:not(.g-on){transform:translate(calc(var(--mx)*1px - var(--k)*44px),calc(var(--my)*1px)) rotate(var(--r))}
-  #go .g-jobs{grid-template-columns:1fr 1fr;margin-top:44px}
-  #go .g-top{gap:28px}
-  #go .g-said{margin-left:0;padding-left:0}
-  #go .g-marks li:nth-child(2)::after{display:none}
+@media(min-width:821px) and (max-width:1180px){
+  #go{--gut:60px;--side:150px;--big:2px;--cw:60px}
+  #go .g-say{font-size:calc(15px + var(--go-z)*var(--big))}
+  #go .g-low{grid-template-columns:25% minmax(0,1fr) 18%;gap:20px}
+  #go .g-notes q{font-size:16px}
+  #go .g-clock time{font-size:40px}
+  #go .g-files li{font-size:14px}
+  #go .g-face{padding:14px}
+  #go .g-asana{padding-inline:14px}
+  #go .g-face h3{font-size:18px}
+}
+/* tablets and phones: the brief first, the files and the dates under it */
+@media(max-width:820px){
+  #go{--gut:56px;--lane:32px;--say:58px;--up:0px;--up-me:0px;--big:0px;--cw:58px;--round:92px}
+  #go .g-stage{grid-template-columns:minmax(0,1fr)}
+  #go .g-corner{grid-row:1;height:104px;align-items:flex-start;justify-content:center;text-align:left}
+  #go .g-clock time{font-size:42px}
+  #go .g-say{font-size:16px}
+  #go .g-btn,#go .g-live.g-roll .g-btn,#go .g-live.g-ready .g-btn{top:auto;bottom:4px}
+  #go .g-live.g-roll .g-btn{bottom:20px}
+  #go .g-low{grid-template:"brief brief" auto "d2 d2" auto "files dates" 250px "d1 d3" auto/minmax(0,1.35fr) minmax(0,1fr);gap:12px 20px;margin-top:18px}
+  #go .g-d2{margin-bottom:10px}
+  #go .g-live:not(.g-set) :is(.g-brief,.g-asana){opacity:1;transform:none}
 }
 @media(max-width:620px){
-  #go .g-wave .g-odd{display:none}
-  #go .g-top{display:block;margin-top:28px}
-  #go .g-said{height:auto;font-size:18px}
-  #go .g-wave::after{display:none}
-  #go .g-btn{margin:24px auto 0;scroll-margin-top:12px}
-  #go .g-jobs{grid-template-columns:1fr;gap:30px;margin-top:30px}
-  #go .g-job h3{margin-bottom:14px}
+  #go .g-say{left:auto;right:0;width:auto;max-width:none;padding:3px 0 0;border:0;font-size:16px}
+  #go .g-say:first-child{left:0;right:auto}
+  #go .g-say:has(~.g-on){opacity:0!important}
+  #go .g-taped .g-odd{display:none}
+  #go .g-mark{width:max(var(--w),34px)}
+  #go .g-mark time{display:none}
+  #go .g-brief{padding:16px 14px}
+  #go .g-by{display:none}
+  #go .g-notes li{column-gap:10px;padding-inline:8px}
+  #go .g-notes q{font-size:17px}
+  #go .g-low{grid-template-rows:auto auto 230px auto;gap:12px 14px}
+  #go .g-done{font-size:16px;line-height:20px}
+  #go .g-tick{width:20px;height:20px}
+  #go .g-files li{font-size:13px;line-height:16px}
+  #go .g-face{padding:12px}
+  #go .g-face h3{font-size:17px}
+  #go .g-asana{padding:14px 12px}
+  #go .g-asana li{padding-left:28px}
+  #go .g-asana li time{font-size:20px}
 }
-#go .g-still *,#go .g-still *::before,#go .g-still *::after{transition:none!important}
-@media(prefers-reduced-motion:reduce){#go *,#go *::before,#go *::after{transition:none!important}}
+/* the waveform runs out behind the growing box, then gives way to the words */
+@keyframes go-hum{0%{opacity:1;clip-path:inset(0 100% 0 0)}30%{clip-path:inset(0)}100%{opacity:1;clip-path:inset(0 0 0 100%)}}
+@keyframes go-ring{0%{opacity:.8;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.24)}}
+#go .g-still,#go .g-still *,#go .g-still *::before,#go .g-still *::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){#go *,#go *::before,#go *::after{transition:none!important;animation:none!important}}

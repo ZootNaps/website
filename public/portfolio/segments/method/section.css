@@ -1,0 +1,46 @@
+/* How I build a tool: one line that starts as a tangle and ends as something people use. */
+#method{background:var(--yellow);border-block:1.5px solid var(--ink)}
+#method ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:clamp(12px,2vw,28px)}
+#method svg{display:block;width:100%;height:auto;overflow:visible}
+#method li div{padding:18px 22px 0 0}
+#method h3{font-size:20px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+#method li p{margin-top:6px;line-height:1.42}
+
+#method path,#method circle,#method rect{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#method .t{stroke-dasharray:1 1;transition:stroke-dashoffset .8s calc(var(--i)*.6s) ease-in-out}
+#method .out{transition:stroke-dashoffset .4s calc(var(--i)*.6s + .6s) linear}
+#method circle,#method .win,#method .say rect,#method .say path{fill:var(--white)}
+#method .rough{stroke-dasharray:5 5}
+#method circle.rough{stroke-dasharray:3 4;fill:var(--yellow)}
+#method .bar,#method circle.ok{fill:var(--ink)}
+#method .tick{stroke:var(--yellow);stroke-width:2.2}
+#method .bad{stroke:var(--red);stroke-width:2}
+#method .go{fill:var(--yellow)}
+#method li:last-child .say rect,#method li:last-child .say path{fill:var(--pale)}#method li:last-child .say .gap{stroke:var(--pale)}
+#method .say .gap{stroke:var(--white);stroke-width:3;stroke-linecap:butt}
+#method text{fill:var(--ink);font-size:15px;font-weight:600;text-anchor:middle}
+#method .me{font-size:18px;font-weight:750}
+#method .pop{transition:opacity .4s calc(var(--i)*.6s + .5s)}
+
+/* before it is scrolled to: the words are there, the line is not */
+#method.wait .t{stroke-dashoffset:1}
+#method.wait .pop{opacity:0}
+
+@media(min-width:961px) and (max-width:1180px){#method li div{padding-right:14px}#method h3{font-size:18px}#method li p{font-size:16px}}
+@media(max-width:960px){
+  #method ol{grid-template-columns:minmax(0,1fr);gap:20px}
+  #method li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:center}
+  #method li div{padding:0}
+  #method .tail{display:none}
+  /* the drawings share one height on a desktop; stacked, the empty space around them goes */
+  #method li:first-child svg{margin-block:-26px}
+  #method li:nth-child(2) svg{margin-bottom:12px}
+  #method li:nth-child(3) svg,#method li:nth-child(4) svg{margin:-32px 0 -58px}
+  #method li:last-child svg{margin-top:-24px}
+}
+@media(max-width:560px){
+  #method ol{gap:32px}
+  #method li{grid-template-columns:minmax(0,1fr);gap:16px}
+  #method svg{width:220px}
+}
+@media(prefers-reduced-motion:reduce){#method *{transition:none!important}}

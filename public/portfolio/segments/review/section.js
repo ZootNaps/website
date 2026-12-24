@@ -1,195 +1,208 @@
-// The edit review sample. The show and everyone in it are made up.
-{
+// The review of an edit. The show and everyone in it are made up.
+(() => {
 const root = document.getElementById('review');
 const $ = k => root.querySelector(`[data-rv="${k}"]`);
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LENGTH = 1923; // seconds, 32:03
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const TICK = '<path pathLength="1" d="M5.5 10.5l3 3 6-7"/>';
+const TICK = '<svg class="rv-tick" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M5 10.5l3.4 3.4L15 6.5"/></svg>';
 
 // ---- the pictures ----
-const bars = `<span class="rv-bars" aria-hidden="true">${'<i></i>'.repeat(21)}</span>`;
-// two cameras: the one on screen fills the frame, the other sits in the corner
-const cams = (on, talks = on, kind = 'solo') => `<div class="rv-cams ${kind}" data-on="${on}" data-talks="${talks}"><p class="rv-cam rv-host"><b>Host</b>${bars}</p><p class="rv-cam rv-dana"><b>Dana</b>${bars}</p></div>`;
-const look = (who, talks = who) => Object.assign($('stage').querySelector('.rv-cams').dataset, {on: who, talks});
-const name = '<div class="rv-plate"><p class="rv-big">Dana Whitf<span class="rv-swap"><i>e</i><i>i</i></span>ld</p><p>Housing economist</p></div>';
 const wave = (n, seed) => `<div class="rv-wave" aria-hidden="true">${Array.from({length: n}, (_, i) => `<i style="height:${18 + 78 * Math.abs(Math.sin(i * 1.9 + seed) * Math.cos(i * .53 + seed))}%"></i>`).join('')}</div>`;
+// someone in a chair, from the side, facing right. Drawn twice: the ink outline, then the colour inside it.
+const BODY = '<path d="M114 206L118 254H166L170 294"/>';
+const seated = who => `<g class="rv-${who}"><path class="rv-line" d="M80 188L90 274H156M94 274L86 312M150 274L158 312"/><g class="rv-edge">${BODY}</g><g class="rv-fill">${BODY}</g><circle cx="116" cy="154" r="24"/></g>`;
+const camera = kind => `<g class="rv-cam ${kind}"><path class="rv-line" d="M280 250L264 312M280 250V312M280 250L296 312"/><path class="rv-box" d="M262 214H304V250H262V240L244 250V214L262 224Z"/></g>`;
+const onAir = (who, name) => `<g class="rv-air rv-${who}"><rect class="rv-paper" x="205" y="22" width="230" height="124" rx="8"/><path class="rv-bust" d="M222 145C222 116 236 102 262 102S302 116 302 145Z"/><circle cx="262" cy="74" r="22"/><text x="318" y="97" class="rv-name">${name}</text></g>`;
+const BARS = [14, 26, 36, 20, 32, 40, 24, 34, 16].map((h, i) => `<i style="height:${h * 2.5}%;animation-delay:${-i * .17}s"></i>`).join('');
+const STUDIO = `<svg viewBox="0 0 640 360" role="img" aria-label="Two chairs facing each other. Dana is talking, and the picture on screen shows the host.">
+  <path class="rv-line" d="M40 312H600"/>
+  ${seated('host')}<g transform="matrix(-1 0 0 1 640 0)">${seated('dana')}</g>
+  <path class="rv-cable rv-was" d="M284 214V182H320V146"/><path class="rv-cable rv-now" d="M356 214V182H320V146"/>
+  ${camera('rv-was')}<g transform="matrix(-1 0 0 1 640 0)">${camera('rv-now')}</g>
+  ${onAir('host', 'Host')}${onAir('dana', 'Dana')}<rect class="rv-frame" x="205" y="22" width="230" height="124" rx="8"/>
+  <text x="190" y="52" text-anchor="end">On screen</text><text x="524" y="80" text-anchor="middle">Talking</text>
+  <text x="128" y="344" text-anchor="middle" class="rv-who">Host</text><text x="512" y="344" text-anchor="middle" class="rv-who">Dana</text>
+</svg><span class="rv-bars" aria-hidden="true">${BARS}</span>`;
 
-// ---- what Claude found ----
+// ---- what Claude found: what is wrong, the note it suggests, and the picture ----
 const FINDS = [
-  {at: 72, title: 'The name is misspelled', fix: 'Fix the name', done: 'Fixed', kind: 'rv-card rv-dana',
-    scene: () => name,
-    mend: s => { const [a, b] = s.querySelectorAll('.rv-swap i'), w = [a.offsetWidth, b.offsetWidth]; a.style.transform = `translateX(${w[1]}px)`; b.style.transform = `translateX(${-w[0]}px)`; }},
-  {at: 580, title: 'The camera is on the wrong person', fix: 'Switch the camera', done: 'Fixed',
-    scene: () => cams('host', 'dana', 'wrong'),
-    mend: () => look('dana')},
-  {at: 965, title: 'Same point twice', fix: 'Cut the repeat', saves: 3, done: 'Cut', kind: 'rv-words',
-    scene: () => '<div><p>There’s less competition.</p></div><div class="rv-cut"><p><mark>So, like I said, less competition.</mark></p></div>'},
-  {at: 1471, title: 'Cut this pause?', why: 'Or is it the best moment?', fix: 'Cut the pause', saves: 4, done: 'Cut', kind: 'rv-pause',
-    scene: () => '<p>Would you buy a house today?</p><p>4 seconds</p><p>No. I wouldn’t.</p>' + wave(26, .4) + '<div class="rv-wave rv-gap"></div>' + wave(20, 2.2)},
+  {at: 72, tag: 'Mistake', title: 'Name misspelled', why: 'It should say Whitfield.', note: 'Fix the spelling: Whitfield', kind: 'rv-card',
+    scene: '<div class="rv-plate"><p class="rv-big">Dana Whitf<span class="rv-bad"><i>e</i><i>i</i></span>ld</p><p>Sleep scientist</p></div>',
+    mend: s => { const [a, b] = s.querySelectorAll('.rv-bad i'), w = [a.offsetWidth, b.offsetWidth]; a.style.transform = `translateX(${w[1]}px)`; b.style.transform = `translateX(${-w[0]}px)`; }},
+  {at: 580, tag: 'Mistake', title: 'Wrong camera', why: 'The person speaking isn’t on screen.', note: 'Switch to Dana’s camera', kind: 'rv-studio', scene: STUDIO},
+  {at: 965, tag: 'Cut', title: 'False start', why: 'She looks for the sentence, then starts again.', note: 'Cut to the clean start', kind: 'rv-words',
+    scene: '<p class="rv-by">Dana</p><div class="rv-cut"><p><s>So the thing is, if you, I mean, when you look at, okay, let me start over.</s></p></div><p>The first thing I ask people is when they go to bed.</p>'},
+  {at: 1471, tag: 'Cut', title: 'Long pause', why: '4 seconds. Dramatic, or too long?', note: 'Cut the pause', kind: 'rv-pause',
+    scene: '<p>Do you sleep eight hours?</p><p>4 seconds</p><p>No.<br>Never.</p>' + wave(26, .4) + '<div class="rv-wave rv-gap"></div>' + wave(20, 2.2)},
 ];
-// the finished episode, watched from the start: milliseconds on screen, time in the episode, the picture
-const film = () => [
-  [1700, 72, 'rv-card rv-dana', name],
-  [1700, 1466, 'rv-card', '<p class="rv-big">Would you buy a house today?</p><p>Host</p>'],
-  ...calls[3] ? [] : [[2000, 1473, 'rv-card rv-quiet', '<p class="rv-big">Would you buy a house today?</p><p>Host</p>']],
-  [1700, 1478, 'rv-card rv-dana', '<p class="rv-big">No. I wouldn’t.</p><p>Dana</p>'],
-];
-const COUNT = ['No', 'One', 'Two', 'Three', 'Four'];
+const LETTERS = 'ABCD';
 
-// ---- the timeline: who is on camera, how loud it is, what is said ----
+// ---- the timeline and the list ----
 let seed = 7;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-// the camera changes, starting on the host. The shot ending at 591 runs 11 seconds too long.
-const CUTS = [28, 185, 225, 330, 372, 540, 591, 735, 780, 905, 935, 1075, 1140, 1255, 1290, 1420, 1475, 1560, 1610, 1745, 1800, 1895, LENGTH];
-const shots = () => CUTS.map((n, i) => ({t: i ? (i === 7 && calls[1] ? 580 : CUTS[i - 1]) : 0, n: i === 6 && calls[1] ? 580 : n, who: i % 2 ? 'dana' : 'host'}));
 const loud = Array.from({length: 400}, (_, i) => .18 + .82 * rnd() * (.55 + .45 * Math.sin(i * .21) * Math.sin(i * .037 + 1)));
-const words = Array.from({length: 300}, () => 4 + rnd() * 15);
-const track = $('track');
-track.innerHTML = '<svg class="rv-strip" aria-hidden="true"></svg><span class="rv-head"></span>'
-  + FINDS.map((f, i) => `<button type="button" class="rv-dot lost" style="left:${f.at / LENGTH * 100}%" disabled><svg viewBox="0 0 20 20" aria-hidden="true">${TICK}<path class="rv-hold" d="M7.8 6.5v7M12.2 6.5v7"/></svg></button><time class="rv-at lost" aria-hidden="true" style="left:${f.at / LENGTH * 100}%">${clock(f.at)}</time>`).join('')
-  + `<time class="rv-end">${clock(LENGTH)}</time>`;
-const strip = track.querySelector('.rv-strip'), head = track.querySelector('.rv-head'), end = track.querySelector('.rv-end');
-const dots = [...track.querySelectorAll('.rv-dot')], ats = [...track.querySelectorAll('.rv-at')];
-let calls = {}; // finding number: accepted or not
+const badge = i => `<span class="rv-badge"><span>${LETTERS[i]}</span>${TICK}</span>`;
+$('track').innerHTML = '<div class="rv-rail"><svg class="rv-strip"></svg><span class="rv-head"></span>'
+  + FINDS.map((f, i) => `<span class="rv-mark" data-i="${i}" style="left:${f.at / LENGTH * 100}%">${badge(i)}<time>${clock(f.at)}</time></span>`).join('')
+  + `<time class="rv-end">${clock(LENGTH)}</time></div>`;
+$('list').innerHTML = FINDS.map((f, i) => `<li><button type="button" class="rv-row" data-i="${i}">${badge(i)}<span class="rv-what"><b>${f.title}</b><time>${clock(f.at)}</time></span><span class="rv-state"></span></button></li>`).join('');
+const strip = root.querySelector('.rv-strip'), head = root.querySelector('.rv-head');
+const marks = [...root.querySelectorAll('.rv-mark')], rows = [...root.querySelectorAll('.rv-row')], jobs = [...$('jobs').children];
+jobs.forEach(j => j.insertAdjacentHTML('afterbegin', TICK));
+const JOB_ENDS = [.45, .75, 1]; // all three start together, each ends in its own time
+
+let calls = {}; // finding number: sent or not
+let fixed = []; // the sent notes Claude has checked in version 2
 let checked = 0; // how much of the episode Claude has been through, 0 to 1
+let at = -1, mode = 'wait', halt = () => {}, doneAt = 0;
+let mine = false; // they have pressed something
+const sent = () => [...FINDS.keys()].filter(i => calls[i]);
 
 function drawStrip() {
-  const W = strip.clientWidth, x = t => t / LENGTH * W;
-  const video = fill => shots().map(s => `<rect x="${x(s.t) + 1}" y="9" width="${Math.max(1, x(s.n) - x(s.t) - 2)}" height="15" rx="2" fill="${s.who === 'dana' ? fill : '#fff'}"/>`).join('');
-  let audio = '', text = '';
-  for (let i = 0, p = 1; p < W; p += 4, i++) { const h = Math.abs(p - x(1473)) < 5 ? 1 : 24 * loud[i % 400]; audio += `M${p} ${51 - h / 2}v${h}`; }
-  for (let i = 0, p = 0; p < W - 3; i++) { const w = Math.min(words[i % 300], W - p); text += `M${p} 85h${w}`; p += w + 4; }
-  const art = (fill, edge) => `<g stroke="${edge}" stroke-width="1.5" fill="none">${video(fill)}<path d="${audio}"/><path d="${text}" stroke-width="2"/></g>`;
-  strip.innerHTML = `<defs><clipPath id="review-clip"><rect y="-9" height="130" width="${checked * W}"/></clipPath></defs>${art('#f6f4ee', '#dcd9d1')}<g clip-path="url(#review-clip)">${art('#ffd43b', '#171613')}</g>`;
+  const W = strip.clientWidth, gap = 1473 / LENGTH * W;
+  let d = '';
+  for (let i = 0, x = 1; x < W; x += 4, i++) { const h = Math.abs(x - gap) < 5 ? 1 : 28 * loud[i % 400]; d += `M${x} ${15 - h / 2}v${h}`; }
+  strip.innerHTML = `<defs><clipPath id="review-clip"><rect height="30" width="${checked * W}"/></clipPath></defs><path d="${d}" stroke="#cfcbc1"/><path d="${d}" stroke="#171613" clip-path="url(#review-clip)"/>`;
 }
-function playhead(p, ink) {
-  head.style.left = p * 100 + '%';
-  if (ink) { checked = p; strip.querySelector('clipPath rect').setAttribute('width', p * strip.clientWidth); }
+const playhead = p => { head.style.left = p * 100 + '%'; };
+function progress(p) {
+  playhead(p); checked = p;
+  strip.querySelector('clipPath rect').setAttribute('width', p * strip.clientWidth);
+  jobs.forEach((j, i) => { const q = Math.min(1, p / JOB_ENDS[i]); j.style.setProperty('--p', q); j.classList.toggle('ok', q === 1); });
+  FINDS.forEach((f, i) => [marks[i], rows[i]].forEach(d => d.classList.toggle('lost', p * LENGTH < f.at)));
+}
+
+// ---- the words, the buttons, the states ----
+function say(title, why = '', f) {
+  $('title').textContent = title; $('why').textContent = why;
+  $('meta').hidden = !f;
+  if (f) { $('time').textContent = clock(f.at); $('tag').textContent = f.tag; $('note').textContent = f.note; }
+  $('notebox').hidden = !f || mode !== 'find';
+}
+function show(html, kind = '') { $('stage').innerHTML = `<div class="rv-scene ${kind}">${html}</div>`; }
+// which buttons are on, handing the keyboard on so it is never lost
+function buttons(...on) {
+  const was = document.activeElement, held = was === $('say') || $('act').contains(was);
+  $('act').classList.remove('busy');
+  $('turn').hidden = true; $('yes').classList.remove('nudge');
+  for (const k of ['yes', 'no', 'go']) { $(k).hidden = !on.includes(k); $(k).classList.remove('picked'); busy($(k), false); }
+  if (held && (was.hidden || was === $('say'))) (on.length ? $(on[0]) : $('say')).focus({preventScroll: true});
+}
+function states() {
+  const open = ['find', 'pick', 'done'].includes(mode);
+  FINDS.forEach((f, i) => {
+    const now = at === i, word = !(i in calls) ? '' : !calls[i] ? 'Skipped' : fixed.includes(i) ? 'Done' : 'Sent';
+    [marks[i], rows[i]].forEach(d => {
+      d.classList.toggle('on', now); d.classList.toggle('yes', word === 'Sent'); d.classList.toggle('no', word === 'Skipped'); d.classList.toggle('ok', word === 'Done');
+    });
+    rows[i].querySelector('.rv-state').textContent = word;
+    rows[i].setAttribute('aria-current', now);
+    busy(rows[i], !open);
+  });
+  $('win').classList.toggle('live', open);
 }
 
 // ---- playing it ----
-let at = 0, mode = 'wait', frame, timer, keep = false;
-function sweep(ms, tick, then) {
-  if (calm) { tick(1); then(); return; }
-  const t0 = performance.now();
-  (function step() { const t = Math.min(1, Math.max(0, (performance.now() - t0) / ms)); tick(t); if (t < 1) frame = requestAnimationFrame(step); else then(); })();
-}
-function say(title, why = '') { $('title').textContent = title; $('why').textContent = why; }
-function show(html, kind = '') {
-  $('stage').innerHTML = `<div class="rv-scene ${kind}">${html}</div>`;
-  return $('stage').firstChild;
-}
-// which buttons are on, keeping the keyboard where it was
-function buttons(...on) {
-  const was = document.activeElement, held = keep || $('act').contains(was);
-  $('act').classList.remove('busy');
-  for (const k of ['yes', 'no', 'go']) { $(k).hidden = !on.includes(k); $(k).classList.remove('picked'); }
-  $('go').classList.toggle('alt', mode === 'done');
-  keep = held && !on.length;
-  if (held && on.length && (!$('act').contains(was) || was.hidden)) $(on[0]).focus({preventScroll: true});
-}
-function marks() {
-  dots.forEach((d, i) => {
-    d.classList.toggle('yes', calls[i] === true); d.classList.toggle('no', calls[i] === false);
-    d.setAttribute('aria-current', mode === 'find' && i === at);
-    d.setAttribute('aria-label', `${clock(FINDS[i].at)}, ${FINDS[i].title}${i in calls ? calls[i] ? ', to fix' : ', left as it is' : ''}`);
-    d.disabled = mode === 'scan' || mode === 'sent';
-  });
-  drawStrip();
-}
-function mend(scene, f) { scene.classList.add('fixed'); f.mend?.(scene); }
-function firstCut() { dots.forEach(d => d.classList.remove('back', 'kept')); end.textContent = clock(LENGTH); }
-const accepted = () => FINDS.filter((_, i) => calls[i]);
-
 function scan() {
-  clearTimeout(timer);
-  calls = {}; at = 0; mode = 'scan';
-  firstCut(); [...dots, ...ats].forEach(d => d.classList.add('lost'));
-  head.classList.remove('glide'); marks(); buttons();
-  say('Checking all 32 minutes');
-  show(cams('host') + '<time class="rv-clock">0:00</time>');
-  const now = $('stage').querySelector('.rv-clock');
-  const reel = shots();
-  sweep(3400, p => {
-    const t = p * LENGTH; playhead(p, true);
-    look(reel.find(s => t <= s.n).who); now.textContent = clock(t);
-    FINDS.forEach((f, i) => { if (t >= f.at) { dots[i].classList.remove('lost'); ats[i].classList.remove('lost'); } });
-  }, () => { timer = setTimeout(() => find(0), calm ? 0 : 450); });
+  halt();
+  calls = {}; fixed = []; mode = 'scan'; at = -1;
+  head.classList.remove('glide');
+  $('ver').textContent = 'Version 1'; $('ver').classList.remove('two');
+  $('status').textContent = '';
+  if (calm) { progress(1); return find(0); }
+  progress(0); states(); buttons();
+  say('Version 1 is in', 'Claude is checking it.');
+  show(`<b>0:00</b> <span>checked, of ${clock(LENGTH)}</span>`, 'rv-count');
+  const now = $('stage').querySelector('b');
+  halt = ticking(root, t => {
+    const p = Math.min(1, t / 1900);
+    progress(p); now.textContent = clock(p * LENGTH);
+    if (p < 1) return false;
+    halt = later(root, 500, () => find(0));
+    return true;
+  });
 }
 
 function find(i) {
-  clearTimeout(timer);
-  at = i; mode = 'find'; firstCut();
-  const f = FINDS[i], scene = show(f.scene(), f.kind);
-  head.classList.add('glide'); playhead(f.at / LENGTH);
-  say(f.title, f.why);
-  buttons('yes', 'no'); marks();
-  if (calls[i]) mend(scene, f);
+  halt();
+  at = i; mode = 'find'; shown(root);
+  const f = FINDS[i];
+  show(f.scene, f.kind);
+  if (!calm) head.classList.add('glide');
+  playhead(f.at / LENGTH);
+  say(f.title, f.why, f);
+  buttons('yes', 'no'); states();
+  $('turn').hidden = false; if (!mine) $('yes').classList.add('nudge');
 }
 
 function decide(ok) {
   if (mode !== 'find') return;
-  const f = FINDS[at];
-  calls[at] = ok; mode = 'pick'; marks();
+ 
+  calls[at] = ok; mode = 'pick'; states();
   $('act').classList.add('busy'); $(ok ? 'yes' : 'no').classList.add('picked');
-  say(ok ? f.done : 'It stays');
-  if (ok) mend($('stage').firstChild, f);
-  else if ($('stage').firstChild.classList.contains('fixed')) show(f.scene(), f.kind);
-  timer = setTimeout(() => {
+  ['yes', 'no'].forEach(k => busy($(k), true));
+  $('status').textContent = ok ? `Sent: ${FINDS[at].note}` : 'Skipped';
+  halt = later(root, 650, () => {
     const next = FINDS.findIndex((_, i) => !(i in calls));
-    if (next < 0) list(); else find(next);
-  }, 1500);
+    if (next < 0) mend(); else find(next);
+  });
 }
 
-function list() {
-  const yes = accepted();
-  if (!yes.length) return done();
-  mode = 'list';
-  show(`<ul>${yes.map(f => `<li><svg class="rv-tick" viewBox="0 0 20 20" aria-hidden="true">${TICK}</svg>${f.fix}<time>${clock(f.at)}</time></li>`).join('')}</ul>`, 'rv-list');
-  say(`${COUNT[yes.length]} fix${yes.length > 1 ? 'es' : ''}, ready to send`, 'Nothing goes out until I say so.');
-  $('go').textContent = 'Send to contractors'; buttons('go'); marks();
+// version 2: each change is made in the picture, then Claude ticks it off
+function mend() {
+  const todo = sent();
+  if (!todo.length || calm) { fixed = todo; return done(); }
+  mode = 'mend'; at = -1;
+  buttons(); states();
+  say('The editors make the changes', 'Claude checks each one.');
+  const steps = todo.flatMap(i => {
+    const f = FINDS[i];
+    return [
+      [i === todo[0] ? 0 : 450, () => { at = i; states(); show(f.scene + '<p class="rv-new">Version 2</p>', f.kind); playhead(f.at / LENGTH); $('ver').textContent = 'Version 2'; $('ver').classList.add('two'); }],
+      [550, () => mended(i)],
+      [800, () => { fixed.push(i); states(); $('status').textContent = `${f.title}: done`; }],
+    ];
+  });
+  (function next() { const s = steps.shift(); halt = later(root, s ? s[0] : 900, () => { if (!s) return done(); s[1](); next(); }); })();
 }
-
-function send() {
-  mode = 'sent'; marks(); buttons();
-  const yes = accepted();
-  say(yes.length > 1 ? 'The fixes come back done' : 'The fix comes back done');
-  const rows = [...$('stage').querySelectorAll('li')];
-  head.classList.remove('glide');
-  sweep(2600, p => {
-    playhead(p, true);
-    yes.forEach((f, k) => { if (p * LENGTH >= f.at) { rows[k].classList.add('back'); dots[FINDS.indexOf(f)].classList.add('back'); } });
-  }, () => { timer = setTimeout(done, calm ? 1500 : 800); });
-}
+function mended(i) { const s = $('stage').firstChild; s.classList.add('fixed'); FINDS[i].mend?.(s); s.querySelector('svg[role]')?.setAttribute('aria-label', 'Dana is talking, and the picture on screen shows Dana.'); }
 
 function done() {
-  mode = 'done';
-  const saved = accepted().reduce((s, f) => s + (f.saves || 0), 0);
-  end.textContent = clock(LENGTH - saved);
-  say('Now I watch it like a viewer');
-  $('go').textContent = 'Start over'; buttons(); marks();
-  head.classList.add('glide');
-  const reel = film();
-  (function play(i) {
-    const [ms, t, kind, html] = reel[i], scene = show(html, kind);
-    playhead(t / LENGTH);
-    if (!i && calls[0]) mend(scene, FINDS[0]);
-    timer = setTimeout(() => {
-      if (reel[i + 1]) return play(i + 1);
-      say(calls[3] ? 'Next time, Claude remembers my calls' : 'Next time, Claude knows I like a pause');
-      if (!calls[3]) { playhead(FINDS[3].at / LENGTH); dots[3].classList.add('kept'); }
-      buttons('go');
-    }, calm ? 0 : ms);
-  })(calm ? reel.length - 1 : 0);
+  const n = sent().length;
+  mode = 'done'; at = -1; doneAt = performance.now();
+  $('ver').textContent = n ? 'Version 2' : 'Version 1'; $('ver').classList.toggle('two', n > 0);
+  if (n) {
+    show(`<b>${n} of ${n}</b> <span>${n === 1 ? 'change' : 'changes'} made and checked</span>`, 'rv-count');
+    say(n === 1 ? 'Your change is in' : 'All the changes are in', 'Ready for your final review.');
+  } else {
+    show('<b>0</b> <span>changes sent back</span>', 'rv-count');
+    say('Nothing to change', 'Version 1 is ready for your final review.');
+  }
+  playhead(1);
+  buttons('go'); states();
+}
+// afterwards, a row shows how that moment ended up
+function look(i) {
+  const f = FINDS[i];
+  at = i; states(); playhead(f.at / LENGTH);
+  show(f.scene + (calls[i] ? '<p class="rv-new">Version 2</p>' : ''), f.kind + ' still');
+  if (calls[i]) mended(i);
+  say(f.title, calls[i] ? 'Done. Claude checked it.' : 'You skipped this one, so it stays as it was.', f);
 }
 
-$('yes').onclick = () => decide(true);
-$('no').onclick = () => decide(false);
-$('go').onclick = () => { if (mode === 'list') send(); else if (mode === 'done') scan(); };
-dots.forEach((d, i) => { d.onclick = () => find(i); });
-drawStrip();
-new ResizeObserver(drawStrip).observe(track);
-show(cams('host') + '<time class="rv-clock">0:00</time>');
-new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); scan(); } }, {threshold: .5}).observe($('stage'));
-}
+const press = () => { mine = true; $('win').classList.add('used'); };
+$('yes').onclick = () => { press(); decide(true); };
+$('no').onclick = () => { press(); decide(false); };
+// a fast click meant for the last question must not start it all over
+$('go').onclick = () => { if (mode === 'done' && performance.now() - doneAt > 600) { press(); scan(); } };
+$('win').addEventListener('click', e => {
+  const pick = e.target.closest('.rv-row,.rv-mark');
+  if (!pick || !['find', 'done'].includes(mode)) return;
+  press();
+  (mode === 'done' ? look : find)(+pick.dataset.i);
+});
+new ResizeObserver(drawStrip).observe(strip);
+drawStrip(); progress(0); states();
+show(`<b>0:00</b> <span>checked, of ${clock(LENGTH)}</span>`, 'rv-count'); $('meta').hidden = true;
+whenOnStage(root, $('stage'), scan);
+})();

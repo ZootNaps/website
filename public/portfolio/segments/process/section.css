@@ -1,0 +1,61 @@
+/* The pile: everything lands on me, then Claude catches the busywork. The scene runs the full height of the section. */
+#process{padding-block:0;overflow:clip}
+#process .in{position:relative;display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:28px;height:clamp(640px,100vh,860px)}
+#process .of-words{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(48px,5vw,68px) 0 56px;position:relative;z-index:1}
+#process .of-tale{display:grid;margin:20px 0 28px}
+#process .of-tale p{grid-area:1/1;font-size:26px;font-stretch:92%;font-weight:600;line-height:1.24;letter-spacing:-.005em;text-wrap:balance;opacity:0;transition:opacity .4s}
+#process .of-tale .of-on{opacity:1;transition-delay:.15s}
+#process .of-tale b{display:block;width:max-content;margin-bottom:10px;padding:1px 10px 2px;border:1.5px solid var(--ink);border-radius:6px;font-size:18px;font-weight:700;line-height:1.4;letter-spacing:0}
+#process .of-tale p+p b{background:var(--ink);color:var(--white)}
+#process .of-time{--big:clamp(34px,3.5vw,46px);margin-top:auto;font-stretch:88%;font-weight:750;letter-spacing:-.012em;line-height:1.1}
+#process .of-was{font-size:28px;color:var(--soft);opacity:0;transform:translateY(calc(var(--big)*2.04 + 8px));transition:opacity .6s,transform .5s cubic-bezier(.3,0,.2,1)}
+#process .of-was span{background:linear-gradient(var(--soft),var(--soft)) 0 58%/0 2px no-repeat;transition:background-size .5s}
+#process .of-now{margin-top:8px;font-size:var(--big);line-height:1.02;opacity:0;transition:opacity .5s}
+#process .of-on{opacity:1}
+#process .of-now span{display:block}
+#process .of-was.of-past{transform:none}
+#process .of-was.of-past span{background-size:100% 2px}
+#process .of-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Everything in here is placed by the script, measured from the middle of the floor. */
+#process .of-scene{position:relative}
+#process .of-paper{position:absolute;left:50%;top:0;width:0;height:0;transform-origin:0 0}
+#process .of-paper>*{position:absolute;left:0;top:0}
+#process .of-floor{height:1.5px;background:var(--ink)}
+#process .of-well{overflow:hidden}
+#process .of-me{position:absolute;inset:0;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:8px 8px 0 0;background:var(--yellow);font-size:68px;line-height:1;font-stretch:88%;font-weight:750;letter-spacing:-.02em}
+#process .of-slip{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:4px;padding:0 0 1px 12px;background:var(--white);font-size:17px;line-height:1;font-weight:600;white-space:nowrap;z-index:2;visibility:hidden;transition:color .3s,border-color .3s}
+#process .of-slip.of-mine{background:var(--yellow)}
+#process .of-slip.of-lost{color:var(--red);border-color:var(--red)}
+#process .of-slip svg{position:absolute;right:9px;top:50%;width:14px;height:14px;margin-top:-8px;overflow:visible}
+#process .of-slip path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+#process .of-bar{display:grid;place-items:center;border-radius:6px;background:var(--ink);color:var(--white);font-size:25px;font-stretch:88%;font-weight:700;z-index:4;visibility:hidden}
+#process .of-crack{color:var(--red);font-size:16px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .4s}
+#process .of-crack.of-on{opacity:1}
+#process .of-small .of-slip{font-size:13px;padding-left:7px}
+#process .of-small .of-slip svg{right:6px;width:10px;height:10px;margin-top:-5px}
+#process .of-small .of-me{font-size:46px}
+#process .of-small .of-bar{font-size:20px}
+#process .of-small .of-crack{font-size:14px}
+
+@media(max-width:1100px) and (min-width:861px){#process .in{grid-template-columns:minmax(0,270px) minmax(0,1fr)}}
+@media(max-width:860px){
+  #process .in{display:block;height:auto}
+  #process .of-words{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 18px;padding-bottom:0}
+  #process h2,#process .of-tale{grid-column:1/-1}
+  #process .of-tale{margin:12px 0 18px}
+  #process .of-tale p{font-size:19px}
+  #process .of-tale b{margin-bottom:6px;font-size:16px}
+  #process .of-time{margin:0}
+  #process .of-was{font-size:19px;transform:translateY(65%)}
+  #process .of-now span{display:inline}
+  #process .of-now{margin-top:3px;font-size:clamp(20px,5.6vw,22px);white-space:nowrap}
+  #process .of-scene{height:min(150vw,740px);margin-top:12px;overflow:clip;margin-inline:calc(-1*max(5vw,20px))}
+}
+@media(min-width:1700px) and (min-height:940px){
+  #process .in{grid-template-columns:minmax(0,420px) minmax(0,1fr);height:min(100vh,1040px)}
+  #process .of-tale p{font-size:31px}
+  #process .of-tale b{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){#process *{transition:none!important}}
+@media(max-width:480px){#process .of-time{grid-column:1/-1;margin-top:14px}}
